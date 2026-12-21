@@ -1,0 +1,73 @@
+dag {
+bb="-1.5,-4.5,14.5,4.5"
+"Industrialization" [pos="0.000,0.000"]
+"Adiposity" [pos="6.400,0.000"]
+"Leptin" [pos="10.600,-1.900"]
+"Knee OA" [pos="13.400,0.000"]
+"Age" [pos="1.600,-3.800"]
+"Sex" [pos="3.800,-3.800"]
+"Community" [pos="7.000,-3.800"]
+"Body size" [latent,pos="9.800,-3.800"]
+"Lean mass" [pos="12.600,-3.800"]
+"Pregnancy" [pos="0.800,3.400"]
+"Occupational loading" [pos="3.400,3.400"]
+"Physical activity" [pos="6.000,3.400"]
+"Diet" [pos="8.400,3.400"]
+"Smoking" [pos="10.600,3.400"]
+"Industrialization" -> "Physical activity"
+"Industrialization" -> "Diet"
+"Industrialization" -> "Smoking"
+"Industrialization" -> "Pregnancy"
+"Industrialization" -> "Occupational loading"
+"Industrialization" -> "Adiposity"
+"Industrialization" -> "Knee OA"
+"Age" -> "Industrialization"
+"Age" -> "Adiposity"
+"Age" -> "Leptin"
+"Age" -> "Knee OA"
+"Age" -> "Physical activity"
+"Age" -> "Diet"
+"Age" -> "Smoking"
+"Age" -> "Pregnancy"
+"Age" -> "Occupational loading"
+"Age" -> "Lean mass"
+"Sex" -> "Industrialization"
+"Sex" -> "Adiposity"
+"Sex" -> "Leptin"
+"Sex" -> "Knee OA"
+"Sex" -> "Physical activity"
+"Sex" -> "Diet"
+"Sex" -> "Smoking"
+"Sex" -> "Pregnancy"
+"Sex" -> "Occupational loading"
+"Sex" -> "Lean mass"
+"Community" -> "Adiposity"
+"Community" -> "Leptin"
+"Community" -> "Knee OA"
+"Community" -> "Physical activity"
+"Community" -> "Diet"
+"Community" -> "Smoking"
+"Community" -> "Pregnancy"
+"Community" -> "Occupational loading"
+"Body size" -> "Adiposity"
+"Body size" -> "Lean mass"
+"Lean mass" -> "Knee OA"
+"Occupational loading" -> "Adiposity"
+"Occupational loading" -> "Knee OA"
+"Physical activity" -> "Adiposity"
+"Physical activity" -> "Leptin"
+"Physical activity" -> "Knee OA"
+"Diet" -> "Adiposity"
+"Diet" -> "Leptin"
+"Diet" -> "Knee OA"
+"Smoking" -> "Adiposity"
+"Smoking" -> "Leptin"
+"Smoking" -> "Knee OA"
+"Pregnancy" -> "Adiposity"
+"Pregnancy" -> "Leptin"
+"Pregnancy" -> "Diet"
+"Pregnancy" -> "Physical activity"
+"Adiposity" -> "Leptin"
+"Adiposity" -> "Knee OA"
+"Leptin" -> "Knee OA"
+}

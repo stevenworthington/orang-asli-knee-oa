@@ -1,0 +1,482 @@
+% Each TikZ picture becomes one PDF page, ordered as Figure 2 followed by Figures S1–S5.
+\documentclass[border=12pt,multi=tikzpicture]{standalone}
+\usepackage{fontspec}
+\setsansfont{Inter}[BoldFont={Inter 18pt SemiBold}]
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+% Use a common palette and line styles to distinguish variable roles and paths across
+% diagrams.
+\definecolor{outcomeFill}{HTML}{CFD8EA}
+\definecolor{exposureFill}{HTML}{CFDFCD}
+\definecolor{adjustmentFill}{HTML}{E3C2BC}
+\definecolor{mediatorFill}{HTML}{F6E2BE}
+\definecolor{latentFill}{HTML}{D9D9D9}
+\definecolor{dark}{HTML}{1E293B}
+\definecolor{slate}{HTML}{64748B}
+\definecolor{linegreen}{HTML}{3F7E4E}
+\definecolor{linered}{HTML}{A85D52}
+\definecolor{lineamber}{HTML}{C77B30}
+\tikzset{
+  font=\sffamily\footnotesize,
+  exposure/.style={rectangle, rounded corners=4pt, draw=linegreen, line width=1.3pt,
+                   fill=exposureFill, text=dark, align=center,
+                   minimum width=1.7cm, minimum height=0.95cm},
+  outcome/.style={rectangle, rounded corners=4pt, draw=slate!75, line width=0.7pt,
+                  fill=outcomeFill, text=dark, align=center,
+                  minimum width=1.6cm, minimum height=0.95cm},
+  msas/.style={rectangle, rounded corners=4pt, draw=linered, line width=0.9pt,
+               fill=adjustmentFill, text=dark, align=center,
+               minimum width=1.6cm, minimum height=0.9cm},
+  mediator/.style={rectangle, rounded corners=4pt, draw=lineamber, line width=0.9pt,
+                   fill=mediatorFill, text=dark, align=center,
+                   minimum width=1.6cm, minimum height=0.9cm},
+  obs/.style={rectangle, rounded corners=4pt, draw=slate!75, line width=0.7pt,
+              fill=white, text=dark, align=center,
+              minimum width=1.6cm, minimum height=0.9cm},
+  latent/.style={rectangle, rounded corners=4pt, draw=slate!85, line width=0.7pt, dashed,
+                 fill=latentFill, text=dark, align=center,
+                 minimum width=1.7cm, minimum height=0.9cm},
+  causal/.style={-{Latex[length=2.5mm]}, draw=linegreen, line width=1.4pt},
+  conf/.style={-{Latex[length=2.5mm]}, draw=linered, line width=1.0pt},
+  latentedge/.style={-{Latex[length=2.5mm]}, draw=lineamber, line width=1.0pt, dashed},
+  other/.style={-{Latex[length=2.5mm]}, draw=slate, line width=0.55pt, opacity=0.8},
+  anno/.style={font=\sffamily\itshape\small, text=slate, align=center},
+  legend/.style={font=\sffamily\scriptsize, text=dark, align=center},
+}
+% Set the vertical alignment of node and line symbols in the legends.
+\newcommand{\swdash}{-0.65ex}
+\newcommand{\swrule}{\dimexpr0.5ex-0.55pt\relax}
+% Draw miniature nodes and solid or dashed lines for use as legend keys.
+\newcommand{\lnode}[1]{\raisebox{-2pt}{\tikz\node[#1, minimum width=0.38cm, minimum height=0.24cm, inner sep=1.5pt]{};}}
+\newcommand{\ledge}[1]{{\color{#1}\rule[\swrule]{0.5cm}{1.1pt}}}
+\newcommand{\ledgedash}[1]{\tikz[baseline=\swdash]\draw[#1, line width=1.1pt, dashed](0,0)--(0.5cm,0);}
+% Keep each legend symbol and its explanatory label together.
+\newcommand{\lentry}[2]{\mbox{\lnode{#1}\ #2}}
+\newcommand{\eentry}[2]{\mbox{\ledge{#1}\ #2}}
+\newcommand{\eentrydash}[2]{\mbox{\ledgedash{#1}\ #2}}
+\begin{document}
+% Figure 2 shows the five hypothesized effects and distinguishes individual measurements
+% from the community index.
+\begin{tikzpicture}
+\tikzset{edgelabel/.style={font=\sffamily\scriptsize\bfseries, text=linegreen, fill=white, inner sep=1.2pt}}
+\definecolor{levelComm}{HTML}{BFDCD6}
+\definecolor{levelIndiv}{HTML}{E8DFD3}
+\tikzset{community/.style={rectangle, rounded corners=4pt, draw=slate, line width=0.9pt, fill=levelComm, text=dark, align=center, minimum width=1.7cm, minimum height=0.95cm}}
+\tikzset{individual/.style={rectangle, rounded corners=4pt, draw=slate, line width=0.9pt, fill=levelIndiv, text=dark, align=center, minimum width=1.6cm, minimum height=0.95cm}}
+\node[individual] (koa) at (5.50, -0.00) {Knee OA};
+\node[individual] (adi) at (-1.98, 2.42) {Adiposity\\ {\scriptsize (fat mass)}};
+\node[community] (ind) at (-5.50, -0.00) {Industrialization\\ {\scriptsize (community index)}};
+\node[individual] (lep) at (1.98, 2.42) {Leptin};
+\draw[causal] (adi) -- node[edgelabel, midway, below left] {H3} (koa.north west);
+\draw[causal] (adi) -- node[edgelabel, midway, above] {H4} (lep);
+\draw[causal] (ind) -- node[edgelabel, midway, above left] {H2} (adi);
+\draw[causal] (ind) -- node[edgelabel, midway, above] {H1} (koa);
+\draw[causal] (lep) -- node[edgelabel, midway, above right] {H5} (koa.north);
+\node[legend, text width=14.2cm] (legnodes) at (0.00, -1.10) {
+  \textbf{Nodes:}\ \, \lentry{community}{community-level} \quad
+  \lentry{individual}{individual-level}};
+\node[legend, text width=14.2cm, below=1.6mm of legnodes] {
+  \textbf{Edges:}\ \, \eentry{linegreen}{hypothesised effect, each estimated as a separate total effect}};
+\end{tikzpicture}
+
+% Figure S1 shows the paths from industrialization to knee OA and the adjustment set for
+% H1.
+\begin{tikzpicture}
+\node[latent] (body) at (9.80, 3.80) {Body size\\ {\scriptsize (latent)}};
+\node[outcome] (koa) at (13.40, -0.00) {Knee OA};
+\node[obs] (lean) at (12.60, 3.80) {Lean mass};
+\node[mediator] (load) at (3.40, -3.40) {Occupational\\ loading\\ {\scriptsize (subsistence score)}};
+\node[mediator] (pa) at (6.00, -3.40) {Physical\\ activity};
+\node[mediator] (adi) at (6.40, -0.00) {Adiposity\\ {\scriptsize (fat mass)}};
+\node[msas] (age) at (1.60, 3.80) {Age};
+\node[obs] (com) at (7.00, 3.80) {Community};
+\node[mediator] (diet) at (8.40, -3.40) {Diet};
+\node[exposure] (ind) at (0.00, -0.00) {Industrialization\\ {\scriptsize (community index)}};
+\node[mediator] (lep) at (10.60, 1.90) {Leptin};
+\node[mediator] (preg) at (0.80, -3.40) {Pregnancy};
+\node[msas] (sex) at (3.80, 3.80) {Sex};
+\node[mediator] (smk) at (10.60, -3.40) {Smoking};
+\draw[other] (age) -- (adi);
+\draw[other] (age) to[bend right=10] (diet);
+\draw[other] (age) to[bend left=26] (lean);
+\draw[other] (age) to[bend right=10] (lep);
+\draw[other] (age) -- (load);
+\draw[other] (age) -- (pa);
+\draw[other] (age) to[bend left=12] (preg);
+\draw[other] (age) to[bend right=25] (smk);
+\draw[other] (body) -- (adi);
+\draw[other] (body) -- (lean);
+\draw[other] (com) -- (adi);
+\draw[other] (com) to[bend left=8] (diet);
+\draw[other] (com) to[bend left=25] (koa);
+\draw[other] (com) -- (lep);
+\draw[other] (com) to[bend right=10] (load);
+\draw[other] (com) to[bend right=35] (pa);
+\draw[other] (com) -- (preg);
+\draw[other] (com) -- (smk);
+\draw[other] (lean) -- (koa);
+\draw[other] (sex) -- (adi);
+\draw[other] (sex) to[bend right=18] (diet);
+\draw[other] (sex) to[bend left=20] (lean);
+\draw[other] (sex) -- (lep);
+\draw[other] (sex) -- (load);
+\draw[other] (sex) -- (pa);
+\draw[other] (sex) -- (preg);
+\draw[other] (sex) to[bend left=26] (smk);
+\draw[conf] (age) -- (ind);
+\draw[conf] (age) -- (koa);
+\draw[conf] (sex) -- (ind);
+\draw[conf] (sex) -- (koa);
+\draw[causal] (adi) -- (koa);
+\draw[causal] (adi) -- (lep);
+\draw[causal] (diet) -- (adi);
+\draw[causal] (diet) -- (koa);
+\draw[causal] (diet) -- (lep);
+\draw[causal] (ind) -- (adi);
+\draw[causal] (ind) -- (diet);
+\draw[causal] (ind) to[bend right=28] (koa);
+\draw[causal] (ind) -- (load);
+\draw[causal] (ind) -- (pa);
+\draw[causal] (ind) -- (preg);
+\draw[causal] (ind) to[bend left=6] (smk);
+\draw[causal] (lep) -- (koa);
+\draw[causal] (load) -- (adi);
+\draw[causal] (load) -- (koa);
+\draw[causal] (pa) -- (adi);
+\draw[causal] (pa) -- (koa);
+\draw[causal] (pa) -- (lep);
+\draw[causal] (preg) -- (adi);
+\draw[causal] (preg) to[bend right=28] (diet);
+\draw[causal] (preg) to[bend right=20] (lep);
+\draw[causal] (preg) to[bend right=40] (pa);
+\draw[causal] (smk) -- (adi);
+\draw[causal] (smk) -- (koa);
+\draw[causal] (smk) -- (lep);
+\node[anno, text=linered, align=center] (cap) at (6.70, -5.15) {
+  Adjustment set = \{\,Age, Sex\,\}};
+\node[legend, text width=16.6cm, below=4mm of cap] (legnodes) {
+  \textbf{Nodes:}\ \, \lentry{exposure}{exposure} \quad
+  \lentry{msas}{in the adjustment set} \quad
+  \lentry{mediator}{mediator (do not adjust)} \quad
+  \lentry{latent}{latent} \quad
+  \lentry{outcome}{outcome} \quad
+  \lentry{obs}{present, not adjusted}};
+\node[legend, text width=16.6cm, below=1.6mm of legnodes] {
+  \textbf{Edges:}\ \, \eentry{linegreen}{causal path estimated} \quad
+  \eentry{linered}{confounding path} \quad
+  \eentry{slate}{other structural}};
+\end{tikzpicture}
+
+% Figure S2 shows the paths from industrialization to adiposity and the adjustment set for
+% H2.
+\begin{tikzpicture}
+\node[latent] (body) at (9.80, 3.80) {Body size\\ {\scriptsize (latent)}};
+\node[mediator] (load) at (3.40, -3.40) {Occupational\\ loading\\ {\scriptsize (subsistence score)}};
+\node[mediator] (pa) at (6.00, -3.40) {Physical\\ activity};
+\node[outcome] (adi) at (6.40, -0.00) {Adiposity\\ {\scriptsize (fat mass)}};
+\node[msas] (age) at (1.60, 3.80) {Age};
+\node[obs] (com) at (7.00, 3.80) {Community};
+\node[mediator] (diet) at (8.40, -3.40) {Diet};
+\node[exposure] (ind) at (0.00, -0.00) {Industrialization\\ {\scriptsize (community index)}};
+\node[mediator] (preg) at (0.80, -3.40) {Pregnancy};
+\node[msas] (sex) at (3.80, 3.80) {Sex};
+\node[mediator] (smk) at (10.60, -3.40) {Smoking};
+\draw[other] (age) to[bend right=10] (diet);
+\draw[other] (age) -- (load);
+\draw[other] (age) -- (pa);
+\draw[other] (age) to[bend left=12] (preg);
+\draw[other] (age) to[bend right=25] (smk);
+\draw[other] (body) -- (adi);
+\draw[other] (com) -- (adi);
+\draw[other] (com) to[bend left=8] (diet);
+\draw[other] (com) to[bend right=10] (load);
+\draw[other] (com) to[bend right=35] (pa);
+\draw[other] (com) -- (preg);
+\draw[other] (com) -- (smk);
+\draw[other] (sex) to[bend right=18] (diet);
+\draw[other] (sex) -- (load);
+\draw[other] (sex) -- (pa);
+\draw[other] (sex) -- (preg);
+\draw[other] (sex) to[bend left=26] (smk);
+\draw[conf] (age) -- (adi);
+\draw[conf] (age) -- (ind);
+\draw[conf] (sex) -- (adi);
+\draw[conf] (sex) -- (ind);
+\draw[causal] (diet) -- (adi);
+\draw[causal] (ind) -- (adi);
+\draw[causal] (ind) -- (diet);
+\draw[causal] (ind) -- (load);
+\draw[causal] (ind) -- (pa);
+\draw[causal] (ind) -- (preg);
+\draw[causal] (ind) to[bend left=6] (smk);
+\draw[causal] (load) -- (adi);
+\draw[causal] (pa) -- (adi);
+\draw[causal] (preg) -- (adi);
+\draw[causal] (preg) to[bend right=28] (diet);
+\draw[causal] (preg) to[bend right=40] (pa);
+\draw[causal] (smk) -- (adi);
+\node[anno, text=linered, align=center] (cap) at (5.30, -5.15) {
+  Adjustment set = \{\,Age, Sex\,\}};
+\node[legend, text width=13.8cm, below=4mm of cap] (legnodes) {
+  \textbf{Nodes:}\ \, \lentry{exposure}{exposure} \quad
+  \lentry{msas}{in the adjustment set} \quad
+  \lentry{mediator}{mediator (do not adjust)} \quad
+  \lentry{latent}{latent} \quad
+  \lentry{outcome}{outcome} \quad
+  \lentry{obs}{present, not adjusted}};
+\node[legend, text width=13.8cm, below=1.6mm of legnodes] {
+  \textbf{Edges:}\ \, \eentry{linegreen}{causal path estimated} \quad
+  \eentry{linered}{confounding path} \quad
+  \eentry{slate}{other structural}};
+\end{tikzpicture}
+
+% Figure S3 shows the paths from adiposity to knee OA, including the path through leptin,
+% and the adjustment set for H3.
+\begin{tikzpicture}
+\node[latent] (body) at (9.80, 3.80) {Body size\\ {\scriptsize (latent)}};
+\node[outcome] (koa) at (13.40, -0.00) {Knee OA};
+\node[msas] (lean) at (12.60, 3.80) {Lean mass};
+\node[msas] (load) at (3.40, -3.40) {Occupational\\ loading\\ {\scriptsize (subsistence score)}};
+\node[msas] (pa) at (6.00, -3.40) {Physical\\ activity};
+\node[exposure] (adi) at (6.40, -0.00) {Adiposity\\ {\scriptsize (fat mass)}};
+\node[msas] (age) at (1.60, 3.80) {Age};
+\node[msas] (com) at (7.00, 3.80) {Community};
+\node[msas] (diet) at (8.40, -3.40) {Diet};
+\node[msas] (ind) at (0.00, -0.00) {Industrialization\\ {\scriptsize (community index)}};
+\node[mediator] (lep) at (10.60, 1.90) {Leptin};
+\node[msas] (preg) at (0.80, -3.40) {Pregnancy};
+\node[msas] (sex) at (3.80, 3.80) {Sex};
+\node[msas] (smk) at (10.60, -3.40) {Smoking};
+\draw[other] (age) to[bend right=10] (diet);
+\draw[other] (age) -- (ind);
+\draw[other] (age) to[bend left=26] (lean);
+\draw[other] (age) to[bend right=10] (lep);
+\draw[other] (age) -- (load);
+\draw[other] (age) -- (pa);
+\draw[other] (age) to[bend left=12] (preg);
+\draw[other] (age) to[bend right=25] (smk);
+\draw[other] (com) to[bend left=8] (diet);
+\draw[other] (com) -- (lep);
+\draw[other] (com) to[bend right=10] (load);
+\draw[other] (com) to[bend right=35] (pa);
+\draw[other] (com) -- (preg);
+\draw[other] (com) -- (smk);
+\draw[other] (diet) -- (lep);
+\draw[other] (ind) -- (diet);
+\draw[other] (ind) -- (load);
+\draw[other] (ind) -- (pa);
+\draw[other] (ind) -- (preg);
+\draw[other] (ind) to[bend left=6] (smk);
+\draw[other] (lean) -- (koa);
+\draw[other] (pa) -- (lep);
+\draw[other] (preg) -- (adi);
+\draw[other] (preg) to[bend right=28] (diet);
+\draw[other] (preg) to[bend right=20] (lep);
+\draw[other] (preg) to[bend right=40] (pa);
+\draw[other] (sex) to[bend right=18] (diet);
+\draw[other] (sex) -- (ind);
+\draw[other] (sex) to[bend left=20] (lean);
+\draw[other] (sex) -- (lep);
+\draw[other] (sex) -- (load);
+\draw[other] (sex) -- (pa);
+\draw[other] (sex) -- (preg);
+\draw[other] (sex) to[bend left=26] (smk);
+\draw[other] (smk) -- (lep);
+\draw[conf] (age) -- (adi);
+\draw[conf] (age) -- (koa);
+\draw[conf] (com) -- (adi);
+\draw[conf] (com) to[bend left=25] (koa);
+\draw[conf] (diet) -- (adi);
+\draw[conf] (diet) -- (koa);
+\draw[conf] (ind) -- (adi);
+\draw[conf] (ind) to[bend right=28] (koa);
+\draw[conf] (load) -- (adi);
+\draw[conf] (load) -- (koa);
+\draw[conf] (pa) -- (adi);
+\draw[conf] (pa) -- (koa);
+\draw[conf] (sex) -- (adi);
+\draw[conf] (sex) -- (koa);
+\draw[conf] (smk) -- (adi);
+\draw[conf] (smk) -- (koa);
+\draw[latentedge] (body) -- (adi);
+\draw[latentedge] (body) -- (lean);
+\draw[causal] (adi) -- (koa);
+\draw[causal] (adi) -- (lep);
+\draw[causal] (lep) -- (koa);
+\node[anno, text=linered, align=center] (cap) at (6.70, -5.40) {
+  Adjustment set = \{\,Age, Sex, Lean mass, Physical activity, Diet,\\Smoking, Occupational loading, Pregnancy, Industrialization, Community\,\}};
+\node[anno, below=1.2mm of cap, text width=16.6cm] (note) {Industrialization: community fixed effects; Pregnancy: restriction};
+\node[legend, text width=16.6cm, below=4mm of note] (legnodes) {
+  \textbf{Nodes:}\ \, \lentry{exposure}{exposure} \quad
+  \lentry{msas}{in the adjustment set} \quad
+  \lentry{mediator}{mediator (do not adjust)} \quad
+  \lentry{latent}{latent} \quad
+  \lentry{outcome}{outcome}};
+\node[legend, text width=16.6cm, below=1.6mm of legnodes] {
+  \textbf{Edges:}\ \, \eentry{linegreen}{causal path estimated} \quad
+  \eentry{linered}{confounding path} \quad
+  \eentrydash{lineamber}{latent confounding} \quad
+  \eentry{slate}{other structural}};
+\end{tikzpicture}
+
+% Figure S4 shows the path from adiposity to leptin and the adjustment set for H4.
+\begin{tikzpicture}
+\node[latent] (body) at (9.80, 3.80) {Body size\\ {\scriptsize (latent)}};
+\node[obs] (load) at (3.40, -3.40) {Occupational\\ loading\\ {\scriptsize (subsistence score)}};
+\node[msas] (pa) at (6.00, -3.40) {Physical\\ activity};
+\node[exposure] (adi) at (6.40, -0.00) {Adiposity\\ {\scriptsize (fat mass)}};
+\node[msas] (age) at (1.60, 3.80) {Age};
+\node[msas] (com) at (7.00, 3.80) {Community};
+\node[msas] (diet) at (8.40, -3.40) {Diet};
+\node[obs] (ind) at (0.00, -0.00) {Industrialization\\ {\scriptsize (community index)}};
+\node[outcome] (lep) at (10.60, 1.90) {Leptin};
+\node[msas] (preg) at (0.80, -3.40) {Pregnancy};
+\node[msas] (sex) at (3.80, 3.80) {Sex};
+\node[msas] (smk) at (10.60, -3.40) {Smoking};
+\draw[other] (age) to[bend right=10] (diet);
+\draw[other] (age) -- (ind);
+\draw[other] (age) -- (load);
+\draw[other] (age) -- (pa);
+\draw[other] (age) to[bend left=12] (preg);
+\draw[other] (age) to[bend right=25] (smk);
+\draw[other] (com) to[bend left=8] (diet);
+\draw[other] (com) to[bend right=10] (load);
+\draw[other] (com) to[bend right=35] (pa);
+\draw[other] (com) -- (preg);
+\draw[other] (com) -- (smk);
+\draw[other] (ind) -- (adi);
+\draw[other] (ind) -- (diet);
+\draw[other] (ind) -- (load);
+\draw[other] (ind) -- (pa);
+\draw[other] (ind) -- (preg);
+\draw[other] (ind) to[bend left=6] (smk);
+\draw[other] (load) -- (adi);
+\draw[other] (preg) to[bend right=28] (diet);
+\draw[other] (preg) to[bend right=40] (pa);
+\draw[other] (sex) to[bend right=18] (diet);
+\draw[other] (sex) -- (ind);
+\draw[other] (sex) -- (load);
+\draw[other] (sex) -- (pa);
+\draw[other] (sex) -- (preg);
+\draw[other] (sex) to[bend left=26] (smk);
+\draw[conf] (age) -- (adi);
+\draw[conf] (age) to[bend right=10] (lep);
+\draw[conf] (com) -- (adi);
+\draw[conf] (com) -- (lep);
+\draw[conf] (diet) -- (adi);
+\draw[conf] (diet) -- (lep);
+\draw[conf] (pa) -- (adi);
+\draw[conf] (pa) -- (lep);
+\draw[conf] (preg) -- (adi);
+\draw[conf] (preg) to[bend right=20] (lep);
+\draw[conf] (sex) -- (adi);
+\draw[conf] (sex) -- (lep);
+\draw[conf] (smk) -- (adi);
+\draw[conf] (smk) -- (lep);
+\draw[latentedge] (body) -- (adi);
+\draw[causal] (adi) -- (lep);
+\node[anno, text=linered, align=center] (cap) at (5.30, -5.15) {
+  Adjustment set = \{\,Age, Sex, Physical activity, Diet, Smoking, Pregnancy, Community\,\}};
+\node[anno, below=1.2mm of cap, text width=13.8cm] (note) {Pregnancy: restriction};
+\node[legend, text width=13.8cm, below=4mm of note] (legnodes) {
+  \textbf{Nodes:}\ \, \lentry{exposure}{exposure} \quad
+  \lentry{msas}{in the adjustment set} \quad
+  \lentry{latent}{latent} \quad
+  \lentry{outcome}{outcome} \quad
+  \lentry{obs}{present, not adjusted}};
+\node[legend, text width=13.8cm, below=1.6mm of legnodes] {
+  \textbf{Edges:}\ \, \eentry{linegreen}{causal path estimated} \quad
+  \eentry{linered}{confounding path} \quad
+  \eentrydash{lineamber}{latent confounding} \quad
+  \eentry{slate}{other structural}};
+\end{tikzpicture}
+
+% Figure S5 shows the path from leptin to knee OA and the adjustment set for H5.
+\begin{tikzpicture}
+\node[latent] (body) at (9.80, 3.80) {Body size\\ {\scriptsize (latent)}};
+\node[outcome] (koa) at (13.40, -0.00) {Knee OA};
+\node[obs] (lean) at (12.60, 3.80) {Lean mass};
+\node[obs] (load) at (3.40, -3.40) {Occupational\\ loading\\ {\scriptsize (subsistence score)}};
+\node[msas] (pa) at (6.00, -3.40) {Physical\\ activity};
+\node[msas] (adi) at (6.40, -0.00) {Adiposity\\ {\scriptsize (fat mass)}};
+\node[msas] (age) at (1.60, 3.80) {Age};
+\node[msas] (com) at (7.00, 3.80) {Community};
+\node[msas] (diet) at (8.40, -3.40) {Diet};
+\node[obs] (ind) at (0.00, -0.00) {Industrialization\\ {\scriptsize (community index)}};
+\node[exposure] (lep) at (10.60, 1.90) {Leptin};
+\node[msas] (preg) at (0.80, -3.40) {Pregnancy};
+\node[msas] (sex) at (3.80, 3.80) {Sex};
+\node[msas] (smk) at (10.60, -3.40) {Smoking};
+\draw[other] (age) -- (adi);
+\draw[other] (age) to[bend right=10] (diet);
+\draw[other] (age) -- (ind);
+\draw[other] (age) to[bend left=26] (lean);
+\draw[other] (age) -- (load);
+\draw[other] (age) -- (pa);
+\draw[other] (age) to[bend left=12] (preg);
+\draw[other] (age) to[bend right=25] (smk);
+\draw[other] (com) -- (adi);
+\draw[other] (com) to[bend left=8] (diet);
+\draw[other] (com) to[bend right=10] (load);
+\draw[other] (com) to[bend right=35] (pa);
+\draw[other] (com) -- (preg);
+\draw[other] (com) -- (smk);
+\draw[other] (diet) -- (adi);
+\draw[other] (ind) -- (adi);
+\draw[other] (ind) -- (diet);
+\draw[other] (ind) to[bend right=28] (koa);
+\draw[other] (ind) -- (load);
+\draw[other] (ind) -- (pa);
+\draw[other] (ind) -- (preg);
+\draw[other] (ind) to[bend left=6] (smk);
+\draw[other] (lean) -- (koa);
+\draw[other] (load) -- (adi);
+\draw[other] (load) -- (koa);
+\draw[other] (pa) -- (adi);
+\draw[other] (preg) -- (adi);
+\draw[other] (preg) to[bend right=28] (diet);
+\draw[other] (preg) to[bend right=20] (lep);
+\draw[other] (preg) to[bend right=40] (pa);
+\draw[other] (sex) -- (adi);
+\draw[other] (sex) to[bend right=18] (diet);
+\draw[other] (sex) -- (ind);
+\draw[other] (sex) to[bend left=20] (lean);
+\draw[other] (sex) -- (load);
+\draw[other] (sex) -- (pa);
+\draw[other] (sex) -- (preg);
+\draw[other] (sex) to[bend left=26] (smk);
+\draw[other] (smk) -- (adi);
+\draw[conf] (adi) -- (koa);
+\draw[conf] (adi) -- (lep);
+\draw[conf] (age) -- (koa);
+\draw[conf] (age) to[bend right=10] (lep);
+\draw[conf] (com) to[bend left=25] (koa);
+\draw[conf] (com) -- (lep);
+\draw[conf] (diet) -- (koa);
+\draw[conf] (diet) -- (lep);
+\draw[conf] (pa) -- (koa);
+\draw[conf] (pa) -- (lep);
+\draw[conf] (sex) -- (koa);
+\draw[conf] (sex) -- (lep);
+\draw[conf] (smk) -- (koa);
+\draw[conf] (smk) -- (lep);
+\draw[latentedge] (body) -- (adi);
+\draw[latentedge] (body) -- (lean);
+\draw[causal] (lep) -- (koa);
+\node[anno, text=linered, align=center] (cap) at (6.70, -5.15) {
+  Adjustment set = \{\,Age, Sex, Adiposity, Physical activity, Diet, Smoking, Pregnancy, Community\,\}};
+\node[anno, below=1.2mm of cap, text width=16.6cm] (note) {Pregnancy: restriction};
+\node[legend, text width=16.6cm, below=4mm of note] (legnodes) {
+  \textbf{Nodes:}\ \, \lentry{exposure}{exposure} \quad
+  \lentry{msas}{in the adjustment set} \quad
+  \lentry{latent}{latent} \quad
+  \lentry{outcome}{outcome} \quad
+  \lentry{obs}{present, not adjusted}};
+\node[legend, text width=16.6cm, below=1.6mm of legnodes] {
+  \textbf{Edges:}\ \, \eentry{linegreen}{causal path estimated} \quad
+  \eentry{linered}{confounding path} \quad
+  \eentrydash{lineamber}{latent confounding} \quad
+  \eentry{slate}{other structural}};
+\end{tikzpicture}
+\end{document}
